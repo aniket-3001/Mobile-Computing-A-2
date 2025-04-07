@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AirplaneTicket
+import androidx.compose.material.icons.automirrored.filled.AirplaneTicket
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
@@ -35,19 +35,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,21 +73,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.assignment_2.ui.theme.Assignment_2Theme
-import com.google.gson.Gson
-import com.google.gson.JsonObject
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.ResponseBody
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
@@ -137,7 +126,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Main() {
     val context = LocalContext.current
@@ -146,7 +134,7 @@ fun Main() {
     val networkStatus by connectivityChecker.observeStatus()
         .collectAsState(initial = ConnectivityChecker.Status.Lost)
 
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf("Track Flight", "Route Statistics")
 
     // Flight tracking states
@@ -167,7 +155,7 @@ fun Main() {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val flightService = retrofit.create(FlightInterface::class.java)
+    retrofit.create(FlightInterface::class.java)
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Background Image
@@ -304,7 +292,7 @@ fun Main() {
                                     modifier = Modifier.fillMaxWidth(),
                                     leadingIcon = {
                                         Icon(
-                                            imageVector = Icons.Default.AirplaneTicket,
+                                            imageVector = Icons.AutoMirrored.Filled.AirplaneTicket,
                                             contentDescription = "Flight Number"
                                         )
                                     },
@@ -314,12 +302,12 @@ fun Main() {
                                     ),
                                     // Use textStyle for setting the text color
                                     textStyle = TextStyle(color = Color.White),
-                                    colors = TextFieldDefaults.outlinedTextFieldColors(
+                                    colors = OutlinedTextFieldDefaults.colors(
                                         cursorColor = Color.White,
                                         focusedBorderColor = Color.White,
                                         unfocusedBorderColor = Color(0x77FFFFFF),
                                         focusedLabelColor = Color.White,
-                                        unfocusedLabelColor = Color(0xBBFFFFFF)
+                                        unfocusedLabelColor = Color(0xBBFFFFFF),
                                     )
                                 )
 
@@ -413,12 +401,12 @@ fun Main() {
                                         imeAction = ImeAction.Next
                                     ),
                                     textStyle = TextStyle(color = Color.White),
-                                    colors = TextFieldDefaults.outlinedTextFieldColors(
+                                    colors = OutlinedTextFieldDefaults.colors(
                                         cursorColor = Color.White,
                                         focusedBorderColor = Color.White,
                                         unfocusedBorderColor = Color(0x77FFFFFF),
                                         focusedLabelColor = Color.White,
-                                        unfocusedLabelColor = Color(0xBBFFFFFF)
+                                        unfocusedLabelColor = Color(0xBBFFFFFF),
                                     )
                                 )
 
@@ -440,12 +428,12 @@ fun Main() {
                                         imeAction = ImeAction.Done
                                     ),
                                     textStyle = TextStyle(color = Color.White),
-                                    colors = TextFieldDefaults.outlinedTextFieldColors(
+                                    colors = OutlinedTextFieldDefaults.colors(
                                         cursorColor = Color.White,
                                         focusedBorderColor = Color.White,
                                         unfocusedBorderColor = Color(0x77FFFFFF),
                                         focusedLabelColor = Color.White,
-                                        unfocusedLabelColor = Color(0xBBFFFFFF)
+                                        unfocusedLabelColor = Color(0xBBFFFFFF),
                                     )
                                 )
 

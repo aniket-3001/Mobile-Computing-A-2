@@ -8,16 +8,10 @@ import retrofit2.http.Query
 interface FlightInterface {
 
     @GET("flights")
-    fun getFlightByNumber(
-        @Query("access_key") accessKey: String,
-        @Query("flight_number") flightNumber: String
-    ): Call<ResponseBody>
-    
-    @GET("flights")
     fun getFlightsByRoute(
         @Query("access_key") accessKey: String,
-        @Query("dep_iata") departureAirport: String,
-        @Query("arr_iata") arrivalAirport: String
+        @Query("dep_data") departureAirport: String,
+        @Query("arr_data") arrivalAirport: String
     ): Call<ResponseBody>
     
     companion object {

@@ -17,7 +17,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.Random
-import kotlin.math.abs
 
 class FlightDataWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
@@ -144,7 +143,7 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
         try {
             // Extract flight information from JSON
             val flight = flightJson.getAsJsonObject("flight") ?: JsonObject()
-            val flightNumber = flight.get("iata")?.asString ?: generateFlightNumber()
+            val flightNumber = flight.get("data")?.asString ?: generateFlightNumber()
 
             val departure = flightJson.getAsJsonObject("departure") ?: JsonObject()
             val arrival = flightJson.getAsJsonObject("arrival") ?: JsonObject()

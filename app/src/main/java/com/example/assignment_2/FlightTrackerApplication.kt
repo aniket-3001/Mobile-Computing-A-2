@@ -10,7 +10,4 @@ class FlightTrackerApplication : Application(), Configuration.Provider {
             .setMinimumLoggingLevel(android.util.Log.INFO)
             .build()
 
-    override fun onCreate() {
-        super.onCreate()
-    }
-} 
+}

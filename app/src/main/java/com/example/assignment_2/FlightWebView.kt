@@ -26,17 +26,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun FlightTrackingWebView(flightNumber: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+    LocalContext.current
     var isLoading by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) }
-    val url = remember(flightNumber) { 
-        "https://www.google.com/search?q=flight+status+$flightNumber" 
+    val url = remember(flightNumber) {
+        "https://www.google.com/search?q=flight+status+$flightNumber"
     }
-    
+
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             factory = { context ->
-                createWebView(context, url, 
+                createWebView(context, url,
                     onPageStarted = { isLoading = true },
                     onPageFinished = { isLoading = false },
                     onError = { hasError = true }
@@ -47,7 +47,7 @@ fun FlightTrackingWebView(flightNumber: String, modifier: Modifier = Modifier) {
             },
             modifier = Modifier.fillMaxSize()
         )
-        
+
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center)
@@ -56,6 +56,7 @@ fun FlightTrackingWebView(flightNumber: String, modifier: Modifier = Modifier) {
     }
 }
 
+@SuppressLint("SetJavaScriptEnabled")
 private fun createWebView(
     context: Context,
     url: String,
@@ -68,27 +69,27 @@ private fun createWebView(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
-        
+
         webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 onPageStarted()
             }
-            
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 onPageFinished()
             }
-            
+
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                 super.onReceivedError(view, request, error)
                 Log.e("WebView", "Error loading: ${error?.description}")
                 onError()
             }
         }
-        
+
         webChromeClient = WebChromeClient()
-        
+
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -97,7 +98,7 @@ private fun createWebView(
             cacheMode = WebSettings.LOAD_DEFAULT
             userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36"
         }
-        
+
         loadUrl(url)
     }
-} 
+}
