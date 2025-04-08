@@ -67,7 +67,21 @@ A comprehensive Android application for tracking flights and analyzing flight st
 
 ## Screenshots
 
-[Add screenshots here]
+### Flight Tracking Interface
+![Flight Tracking Interface](screenshots/Screenshot_20250408_155541.png)
+*Main interface showing the flight tracking tab with WebView integration*
+
+### Route Statistics
+![Route Statistics](screenshots/Screenshot_20250408_155622.png)
+*Route statistics tab showing average flight times and delays*
+
+### Statistics Display
+![Statistics Display](screenshots/Screenshot_20250408_155743.png)
+*Detailed view of route statistics with calculated averages*
+
+### Network Status
+![Network Status](screenshots/Screenshot_20250408_155911.png)
+*Application showing network connectivity status and flight data collection*
 
 ## Future Improvements
 - Add notification system for flight status changes
