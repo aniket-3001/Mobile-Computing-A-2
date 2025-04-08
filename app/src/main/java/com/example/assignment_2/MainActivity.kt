@@ -453,6 +453,7 @@ fun Main() {
                                 Button(
                                     onClick = {
                                         if (departureAirport.isNotBlank() && arrivalAirport.isNotBlank()) {
+                                            showRouteStats = false  // Reset stats display
                                             Log.d("RouteStats", "Getting stats for $departureAirport to $arrivalAirport")
                                             scope.launch {
                                                 try {

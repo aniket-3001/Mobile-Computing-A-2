@@ -12,8 +12,8 @@ class FlightTrackerApplication : Application(), Configuration.Provider {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    val database by lazy { FlightDatabase.getDatabase(this) }
-    val repository by lazy { FlightRepository(database.flightDAO()) }
+    private val database by lazy { FlightDatabase.getDatabase(this) }
+    private val repository by lazy { FlightRepository(database.flightDAO()) }
     
     override fun onCreate() {
         super.onCreate()
@@ -30,7 +30,7 @@ class FlightTrackerApplication : Application(), Configuration.Provider {
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setMinimumLoggingLevel(android.util.Log.INFO)
+            .setMinimumLoggingLevel(Log.INFO)
             .build()
     
     private suspend fun addTestDataIfEmpty() {

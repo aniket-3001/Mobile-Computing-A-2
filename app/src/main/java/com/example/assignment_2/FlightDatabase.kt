@@ -30,7 +30,7 @@ abstract class FlightDatabase : RoomDatabase() {
                     "Flight_DB"
                 )
                 .fallbackToDestructiveMigration()
-                .addCallback(object : RoomDatabase.Callback() {
+                .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
                         Log.d("FlightDatabase", "Database created!")
