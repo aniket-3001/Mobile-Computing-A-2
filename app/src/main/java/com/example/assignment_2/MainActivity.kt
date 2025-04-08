@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
+        // Schedule periodic work for daily updates
         val flightDataWorkRequest = PeriodicWorkRequestBuilder<FlightDataWorker>(
             24, TimeUnit.HOURS
         )
@@ -123,6 +124,27 @@ class MainActivity : ComponentActivity() {
             ExistingPeriodicWorkPolicy.KEEP,
             flightDataWorkRequest
         )
+        
+        // Also trigger immediate data collection for initial data
+        triggerImmediateDataCollection()
+    }
+
+    private fun triggerImmediateDataCollection() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val oneTimeWorkRequest = androidx.work.OneTimeWorkRequestBuilder<FlightDataWorker>()
+            .setConstraints(constraints)
+            .build()
+
+        WorkManager.getInstance(this).enqueue(oneTimeWorkRequest)
+        
+        Toast.makeText(
+            this,
+            "Flight data collection started. Statistics will be available shortly.",
+            Toast.LENGTH_LONG
+        ).show()
     }
 }
 
@@ -560,6 +582,63 @@ fun Main() {
                                     )
                                 }
                             }
+                        }
+
+                        // Add Refresh Data button
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        Toast.makeText(
+                                            context,
+                                            "Collecting flight data. Please wait...",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        
+                                        // Trigger immediate data collection
+                                        val constraints = Constraints.Builder()
+                                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                                            .build()
+                                
+                                        val oneTimeWorkRequest = androidx.work.OneTimeWorkRequestBuilder<FlightDataWorker>()
+                                            .setConstraints(constraints)
+                                            .build()
+                                
+                                        WorkManager.getInstance(context).enqueue(oneTimeWorkRequest)
+                                        
+                                        // Give some time for the worker to execute
+                                        withContext(Dispatchers.IO) {
+                                            kotlinx.coroutines.delay(5000) // Wait 5 seconds
+                                        }
+                                        
+                                        Toast.makeText(
+                                            context,
+                                            "Data collection started. Try checking statistics in a few moments.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    } catch (e: Exception) {
+                                        Log.e("Main", "Error triggering data collection", e)
+                                        Toast.makeText(
+                                            context,
+                                            "Failed to trigger data collection",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF43A047)
+                            )
+                        ) {
+                            Icon(
+                                imageVector = ImageVector.vectorResource(R.drawable.ic_refresh),
+                                contentDescription = "Refresh Data",
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Text("Refresh Flight Data")
                         }
                     }
                 }
