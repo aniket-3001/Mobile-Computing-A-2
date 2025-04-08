@@ -9,22 +9,18 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class FlightTrackerApplication : Application(), Configuration.Provider {
-    
-    // For application-wide coroutines
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    
-    // Lazily initialize database
+
     val database by lazy { FlightDatabase.getDatabase(this) }
     val repository by lazy { FlightRepository(database.flightDAO()) }
     
     override fun onCreate() {
         super.onCreate()
         Log.d("FlightApp", "Application starting up")
-        
-        // Initialize the database early
+
         applicationScope.launch {
             try {
-                // Add some test data to ensure database is working
                 addTestDataIfEmpty()
             } catch (e: Exception) {
                 Log.e("FlightApp", "Error initializing database", e)
@@ -43,8 +39,7 @@ class FlightTrackerApplication : Application(), Configuration.Provider {
         
         if (allFlights.isEmpty()) {
             Log.d("FlightApp", "Database is empty, adding test data")
-            
-            // Create a couple of test flights
+
             val testFlight1 = FlightData(
                 flightNumber = "TEST123",
                 departureAirport = "DEL",
@@ -72,8 +67,7 @@ class FlightTrackerApplication : Application(), Configuration.Provider {
                 flightDuration = "240",
                 delay = "15"
             )
-            
-            // Insert test flights
+
             try {
                 repository.insert(testFlight1)
                 repository.insert(testFlight2)

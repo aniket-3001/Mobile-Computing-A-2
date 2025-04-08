@@ -141,7 +141,6 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
 
     private fun parseFlightData(flightJson: JsonObject, departureAirport: String, arrivalAirport: String): FlightData {
         try {
-            // Extract flight information from JSON
             val flight = flightJson.getAsJsonObject("flight") ?: JsonObject()
             val flightNumber = flight.get("data")?.asString ?: generateFlightNumber()
 
@@ -224,9 +223,9 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
         val scheduledDepartureTime = getCurrentTime()
         val scheduledArrivalTime = getRandomFutureTime(scheduledDepartureTime)
 
-        // Generate random delays (sometimes negative for early arrivals)
-        val departureDelayMinutes = random.nextInt(60) - 15 // -15 to 45 minutes
-        val arrivalDelayMinutes = random.nextInt(90) - 20   // -20 to 70 minutes
+
+        val departureDelayMinutes = random.nextInt(60) - 15
+        val arrivalDelayMinutes = random.nextInt(90) - 20
 
         val actualDepartureTime = adjustTimeByMinutes(scheduledDepartureTime, departureDelayMinutes)
         var actualArrivalTime = adjustTimeByMinutes(scheduledArrivalTime, arrivalDelayMinutes)
@@ -234,14 +233,12 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
         // Ensure actual arrival is after actual departure
         if (!isArrivalAfterDeparture(actualDepartureTime, actualArrivalTime)) {
             Log.d(TAG, "Fixed invalid generated times: $actualDepartureTime -> $actualArrivalTime")
-            // Add at least 30 minutes to departure time to get a valid arrival time
             actualArrivalTime = adjustTimeByMinutes(actualDepartureTime, 30 + random.nextInt(120))
         }
 
         val status = getRandomStatus()
         val date = getCurrentDate()
 
-        // Calculate duration and delay
         val durationMinutes = calculateDurationInMinutes(scheduledDepartureTime, scheduledArrivalTime)
         val delayMinutes = calculateDelayInMinutes(scheduledArrivalTime, actualArrivalTime)
 
@@ -287,7 +284,6 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
         val calendar = Calendar.getInstance()
         calendar.time = date
 
-        // Add random flight duration (1-8 hours)
         val durationHours = 1 + random.nextInt(7)
         val durationMinutes = random.nextInt(60)
 
@@ -320,7 +316,6 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
             val arrival = dateFormat.parse(arrivalTime)
 
             if (departure != null && arrival != null) {
-                // Validate time order
                 if (arrival.after(departure)) {
                     val durationMillis = arrival.time - departure.time
                     return (durationMillis / (60 * 1000)).toInt()
@@ -332,7 +327,6 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
             Log.e(TAG, "Error calculating duration", e)
         }
 
-        // Fallback: return random duration between 1-8 hours
         return (60 + random.nextInt(420))
     }
 
@@ -345,15 +339,13 @@ class FlightDataWorker(context: Context, params: WorkerParameters) :
             if (scheduled != null && actual != null) {
                 val delayMillis = actual.time - scheduled.time
                 val delayMinutes = (delayMillis / (60 * 1000)).toInt()
-                
-                // Limit negative delays to a reasonable amount (max 30 minutes early)
+
                 return if (delayMinutes < -30) -30 else delayMinutes
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error calculating delay", e)
         }
 
-        // Fallback: return random delay between -30 and 60 minutes
         return (random.nextInt(90) - 30)
     }
 

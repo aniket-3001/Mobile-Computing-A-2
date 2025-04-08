@@ -112,7 +112,6 @@ class MainActivity : ComponentActivity() {
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
-        // Schedule periodic work for daily updates
         val flightDataWorkRequest = PeriodicWorkRequestBuilder<FlightDataWorker>(
             24, TimeUnit.HOURS
         )
@@ -124,8 +123,7 @@ class MainActivity : ComponentActivity() {
             ExistingPeriodicWorkPolicy.KEEP,
             flightDataWorkRequest
         )
-        
-        // Also trigger immediate data collection for initial data
+
         triggerImmediateDataCollection()
     }
 
@@ -159,11 +157,9 @@ fun Main() {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf("Track Flight", "Route Statistics")
 
-    // Flight tracking states
     var flightNumber by remember { mutableStateOf("") }
     var trackingEnabled by remember { mutableStateOf(false) }
 
-    // Route statistics states
     var departureAirport by remember { mutableStateOf("") }
     var arrivalAirport by remember { mutableStateOf("") }
     var showRouteStats by remember { mutableStateOf(false) }
@@ -171,7 +167,6 @@ fun Main() {
 
     val flightViewModel = ViewModelProvider(context as ComponentActivity)[FlightViewModel::class.java]
 
-    // Setup Retrofit for API calls
     val retrofit = Retrofit.Builder()
         .baseUrl(FlightInterface.BASE_URL)
         .addConverterFactory(GsonConverterFactory.create())
@@ -180,7 +175,6 @@ fun Main() {
     retrofit.create(FlightInterface::class.java)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Background Image
         Image(
             painter = painterResource(R.drawable.stary_sky),
             contentDescription = "Sky Background",
@@ -193,7 +187,6 @@ fun Main() {
                 .fillMaxSize()
                 .padding(0.dp),
         ) {
-            // App Bar
             Spacer(modifier = Modifier.padding(35.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -241,7 +234,6 @@ fun Main() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Tabs
             TabRow(
                 selectedTabIndex = selectedTabIndex,
                 modifier = Modifier
@@ -275,10 +267,8 @@ fun Main() {
                 }
             }
 
-            // Content based on selected tab
             when (selectedTabIndex) {
                 0 -> {
-                    // Track Flight UI
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -378,7 +368,6 @@ fun Main() {
                 }
 
                 1 -> {
-                    // Route Statistics UI
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -655,7 +644,6 @@ fun Main() {
                             }
                         }
 
-                        // Add Refresh Data button
                         Button(
                             onClick = {
                                 scope.launch {
@@ -711,8 +699,7 @@ fun Main() {
                             )
                             Text("Refresh Flight Data")
                         }
-                        
-                        // Add Debug Database button
+
                         Button(
                             onClick = {
                                 scope.launch {
@@ -804,7 +791,6 @@ fun Main() {
     }
 }
 
-// Add this suspend function to generate test flights if needed
 private suspend fun generateTestFlights(departureAirport: String, arrivalAirport: String, viewModel: FlightViewModel) {
     Log.d("RouteStats", "Generating test flights for $departureAirport to $arrivalAirport")
     
@@ -836,8 +822,7 @@ private suspend fun generateTestFlights(departureAirport: String, arrivalAirport
         flightDuration = "240",
         delay = "15"
     )
-    
-    // Insert the test flights
+
     try {
         viewModel.insertFlight(testFlight1)
         viewModel.insertFlight(testFlight2)

@@ -7,7 +7,6 @@ import java.util.Locale
 class FlightRepository(private val flightDAO: FlightDAO) {
 
     suspend fun insert(flightData: FlightData) {
-        // Validate flight data before insertion
         if (isValidFlightData(flightData)) {
             flightDAO.insertFlightData(flightData)
         } else {
@@ -31,14 +30,12 @@ class FlightRepository(private val flightDAO: FlightDAO) {
     // Validate flight data before insertion
     private fun isValidFlightData(flightData: FlightData): Boolean {
         try {
-            // Check for missing essential data
             if (flightData.flightNumber.isBlank() || 
                 flightData.departureAirport.isBlank() || 
                 flightData.arrivalAirport.isBlank()) {
                 return false
             }
-            
-            // Parse the times
+
             val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
             val scheduledDeparture = dateFormat.parse(flightData.scheduledDepartureTime)
             val scheduledArrival = dateFormat.parse(flightData.scheduledArrivalTime)
