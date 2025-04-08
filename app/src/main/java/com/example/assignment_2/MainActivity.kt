@@ -464,22 +464,92 @@ fun Main() {
                                 Button(
                                     onClick = {
                                         if (departureAirport.isNotBlank() && arrivalAirport.isNotBlank()) {
+                                            Log.d("RouteStats", "Getting stats for $departureAirport to $arrivalAirport")
                                             scope.launch {
                                                 try {
+                                                    // First check if we have any data
+                                                    val allFlights = withContext(Dispatchers.IO) {
+                                                        flightViewModel.getAllFlightData()
+                                                    }
+                                                    Log.d("RouteStats", "Total flights in database: ${allFlights.size}")
+                                                    
+                                                    if (allFlights.isEmpty()) {
+                                                        // Generate test data immediately if empty
+                                                        withContext(Dispatchers.IO) {
+                                                            generateTestFlights(departureAirport, arrivalAirport, flightViewModel)
+                                                        }
+                                                    }
+                                                    
+                                                    Log.d("RouteStats", "Calling ViewModel getAverageFlightInfo")
                                                     val info = withContext(Dispatchers.IO) {
                                                         flightViewModel.getAverageFlightInfo(
                                                             departureAirport, arrivalAirport
                                                         )
                                                     }
-                                                    averageFlightInfo = info
-                                                    showRouteStats = true
+                                                    Log.d("RouteStats", "Got result: $info")
+                                                    
+                                                    // Update UI on main thread
+                                                    withContext(Dispatchers.Main) {
+                                                        averageFlightInfo = info
+                                                        showRouteStats = true
+                                                        Log.d("RouteStats", "showRouteStats set to: $showRouteStats")
+                                                    }
                                                 } catch (e: Exception) {
-                                                    Log.e("Main", "Error getting flight stats", e)
+                                                    Log.e("RouteStats", "Error getting flight stats", e)
                                                     Toast.makeText(
                                                         context,
-                                                        "Error retrieving statistics",
+                                                        "Error retrieving statistics: ${e.message}",
                                                         Toast.LENGTH_SHORT
                                                     ).show()
+                                                    
+                                                    // Fallback to manual calculation
+                                                    try {
+                                                        val allFlights = withContext(Dispatchers.IO) {
+                                                            flightViewModel.getAllFlightData()
+                                                        }
+                                                        
+                                                        val relevantFlights = allFlights.filter { 
+                                                            it.departureAirport == departureAirport && it.arrivalAirport == arrivalAirport
+                                                        }
+                                                        
+                                                        if (relevantFlights.isNotEmpty()) {
+                                                            Log.d("RouteStats", "Falling back to manual calculation with ${relevantFlights.size} flights")
+                                                            
+                                                            val durations = relevantFlights.map { it.flightDuration.toDoubleOrNull() ?: 0.0 }
+                                                            val delays = relevantFlights.map { it.delay.toDoubleOrNull() ?: 0.0 }
+                                                            
+                                                            val avgDuration = if (durations.isNotEmpty()) durations.average() else 0.0
+                                                            val avgDelay = if (delays.isNotEmpty()) delays.average() else 0.0
+                                                            
+                                                            val hours = (avgDuration / 60).toInt()
+                                                            val mins = (avgDuration % 60).toInt()
+                                                            val durationFormatted = if (hours > 0) {
+                                                                "${hours}h ${mins}m"
+                                                            } else {
+                                                                "${mins}m"
+                                                            }
+                                                            
+                                                            val delayHours = (avgDelay / 60).toInt()
+                                                            val delayMins = (avgDelay % 60).toInt()
+                                                            val delayFormatted = if (delayHours > 0) {
+                                                                "${delayHours}h ${delayMins}m"
+                                                            } else {
+                                                                "${delayMins}m"
+                                                            }
+                                                            
+                                                            val calculatedInfo = FlightAverageInfo(
+                                                                averageDuration = durationFormatted,
+                                                                averageDelay = delayFormatted
+                                                            )
+                                                            
+                                                            withContext(Dispatchers.Main) {
+                                                                averageFlightInfo = calculatedInfo
+                                                                showRouteStats = true
+                                                            }
+                                                        }
+                                                    } catch (e2: Exception) {
+                                                        Log.e("RouteStats", "Error in fallback calculation", e2)
+                                                    }
                                                 }
                                             }
                                         } else {
@@ -506,6 +576,7 @@ fun Main() {
                         }
 
                         if (showRouteStats && averageFlightInfo != null) {
+                            Log.d("RouteStats", "Displaying stats card: showRouteStats=$showRouteStats, averageFlightInfo=$averageFlightInfo")
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -640,9 +711,138 @@ fun Main() {
                             )
                             Text("Refresh Flight Data")
                         }
+                        
+                        // Add Debug Database button
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        val allFlights = withContext(Dispatchers.IO) {
+                                            flightViewModel.getAllFlightData()
+                                        }
+                                        
+                                        val count = allFlights.size
+                                        val routes = allFlights.map { "${it.departureAirport} to ${it.arrivalAirport}" }.distinct()
+                                        
+                                        Log.d("RouteStats", "Database contains $count flights")
+                                        Log.d("RouteStats", "Available routes: $routes")
+                                        
+                                        Toast.makeText(
+                                            context,
+                                            "Database has $count flights. Check Logcat for routes.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        
+                                        if (departureAirport.isNotBlank() && arrivalAirport.isNotBlank()) {
+                                            val relevantFlights = allFlights.filter { 
+                                                it.departureAirport == departureAirport && it.arrivalAirport == arrivalAirport
+                                            }
+                                            Log.d("RouteStats", "Found ${relevantFlights.size} flights for $departureAirport to $arrivalAirport")
+                                            Log.d("RouteStats", "Flight details: $relevantFlights")
+                                            
+                                            val durations = relevantFlights.map { it.flightDuration.toDoubleOrNull() ?: 0.0 }
+                                            val delays = relevantFlights.map { it.delay.toDoubleOrNull() ?: 0.0 }
+                                            
+                                            val avgDuration = if (durations.isNotEmpty()) durations.average() else 0.0
+                                            val avgDelay = if (delays.isNotEmpty()) delays.average() else 0.0
+                                            
+                                            Log.d("RouteStats", "Calculated average duration: $avgDuration, delay: $avgDelay")
+                                            
+                                            val hours = (avgDuration / 60).toInt()
+                                            val mins = (avgDuration % 60).toInt()
+                                            val durationFormatted = if (hours > 0) {
+                                                "${hours}h ${mins}m"
+                                            } else {
+                                                "${mins}m"
+                                            }
+                                            
+                                            val delayHours = (avgDelay / 60).toInt()
+                                            val delayMins = (avgDelay % 60).toInt()
+                                            val delayFormatted = if (delayHours > 0) {
+                                                "${delayHours}h ${delayMins}m"
+                                            } else {
+                                                "${delayMins}m"
+                                            }
+                                            
+                                            val calculatedInfo = FlightAverageInfo(
+                                                averageDuration = durationFormatted,
+                                                averageDelay = delayFormatted
+                                            )
+                                            
+                                            Log.d("RouteStats", "Manual calculation result: $calculatedInfo")
+                                            averageFlightInfo = calculatedInfo
+                                            showRouteStats = true
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("RouteStats", "Error debugging database", e)
+                                        Toast.makeText(
+                                            context,
+                                            "Error accessing database: ${e.message}",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFF9800)
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Info,
+                                contentDescription = "Debug Database",
+                                modifier = Modifier.padding(end = 8.dp)
+                            )
+                            Text("Debug Database")
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+// Add this suspend function to generate test flights if needed
+private suspend fun generateTestFlights(departureAirport: String, arrivalAirport: String, viewModel: FlightViewModel) {
+    Log.d("RouteStats", "Generating test flights for $departureAirport to $arrivalAirport")
+    
+    // Create test flights
+    val testFlight1 = FlightData(
+        flightNumber = "TEST-${departureAirport}-${arrivalAirport}-1",
+        departureAirport = departureAirport,
+        arrivalAirport = arrivalAirport,
+        scheduledDepartureTime = "2025-04-08T10:00:00",
+        scheduledArrivalTime = "2025-04-08T14:00:00",
+        actualDepartureTime = "2025-04-08T10:15:00",
+        actualArrivalTime = "2025-04-08T14:30:00",
+        status = "landed",
+        date = "2025-04-08",
+        flightDuration = "240",
+        delay = "30"
+    )
+    
+    val testFlight2 = FlightData(
+        flightNumber = "TEST-${departureAirport}-${arrivalAirport}-2",
+        departureAirport = departureAirport,
+        arrivalAirport = arrivalAirport,
+        scheduledDepartureTime = "2025-04-08T16:00:00",
+        scheduledArrivalTime = "2025-04-08T20:00:00",
+        actualDepartureTime = "2025-04-08T16:30:00",
+        actualArrivalTime = "2025-04-08T20:15:00",
+        status = "landed",
+        date = "2025-04-08",
+        flightDuration = "240",
+        delay = "15"
+    )
+    
+    // Insert the test flights
+    try {
+        viewModel.insertFlight(testFlight1)
+        viewModel.insertFlight(testFlight2)
+        Log.d("RouteStats", "Added test flights for $departureAirport to $arrivalAirport")
+    } catch (e: Exception) {
+        Log.e("RouteStats", "Failed to add test flights", e)
     }
 }
